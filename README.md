@@ -1,5 +1,5 @@
 # detections-and-hunts
-```
+
 
 
 Notes: Adapt the field names to your ingestion pipeline (Common Schema, ECS). Consider filtering by unusual response codes or unexpected source IPs.
@@ -16,9 +16,13 @@ Notes: Adapt the field names to your ingestion pipeline (Common Schema, ECS). Co
 # NOTE: All IPs and hosts are redacted placeholders
 
 
-<REDACTED_IP> - - [18/Oct/2025:10:11:12 +0000] "GET /index.html HTTP/1.1" 200 4523 "-" "Mozilla/5.0"
-<REDACTED_IP> - - [18/Oct/2025:10:12:00 +0000] "POST /upload HTTP/1.1" 200 1234 "-" "Mozilla/5.0" filename="shell.war"
-<REDACTED_IP> - - [18/Oct/2025:10:13:05 +0000] "POST /manager/text/deploy?path=/exploit HTTP/1.1" 201 12 "-" "curl/7.68.0"
+<REDACTED_IP> - - [18/Oct/2025:10:11:12 +0000] "GET /index.html HTTP/1.1" 200 4523 "-" "Mozilla/5.0"  
+
+<REDACTED_IP> - - [18/Oct/2025:10:12:00 +0000] "POST /upload HTTP/1.1" 200 1234 "-" "Mozilla/5.0"  
+filename="shell.war"  
+
+<REDACTED_IP> - - [18/Oct/2025:10:13:05 +0000] "POST /manager/text/deploy?path=/exploit HTTP/1.1" 201 12 "-" "curl/7.68.0"  
+
 <REDACTED_IP> - - [18/Oct/2025:10:14:15 +0000] "GET /images/logo.png HTTP/1.1" 200 2049 "-" "Mozilla/5.0"
 ```
 
@@ -32,7 +36,7 @@ Use these lines to verify the ELK query or a simple grep-based test will find li
 # tests/README.md
 
 
-````markdown
+
 # Testing the detection rules (local)
 
 
