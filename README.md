@@ -1,72 +1,21 @@
 # detections-and-hunts
 
+This repository contains three defensive detections (Sigma, ELK, Suricata) and a small test harness to validate them locally. All rules are defensive and intentionally non-actionable — they look for suspicious indicators (unusually-named uploaded files, HTTP POSTs to upload endpoints, or common webshell file extensions) and raise alerts for analyst review.  
 
+## Goals
+- Provide clear, easily-reproducible detection rules you can adapt to your environment.
+- Demonstrate how a red-team technique (e.g., unsafe uploads) can be detected and triaged.
+- Offer quick tests and a short demo GIF to show the detection working without releasing any exploit payloads.
 
-Notes: Adapt the field names to your ingestion pipeline (Common Schema, ECS). Consider filtering by unusual response codes or unexpected source IPs.
+## How to use
+1. Read the rule files (`sigma/`, `suricata/`, `elk/`).
+2. Use the `tests/sample_http_logs.log` to simulate web requests and verify the ELK query or the Sigma rule (converted) triggers.
+3. For Suricata, drop `suricata/tomcat_upload.rules` into Suricata's rules directory and restart Suricata against a pcap or live traffic for testing.  
 
-
----
-
-
-# tests/sample_http_logs.log
-
-
-```
-# Synthetic, sanitized Apache combined log format examples for testing
-# NOTE: All IPs and hosts are redacted placeholders
-
-
-<REDACTED_IP> - - [18/Oct/2025:10:11:12 +0000] "GET /index.html HTTP/1.1" 200 4523 "-" "Mozilla/5.0"  
-
-<REDACTED_IP> - - [18/Oct/2025:10:12:00 +0000] "POST /upload HTTP/1.1" 200 1234 "-" "Mozilla/5.0"  
-filename="shell.war"  
-
-<REDACTED_IP> - - [18/Oct/2025:10:13:05 +0000] "POST /manager/text/deploy?path=/exploit HTTP/1.1" 201 12 "-" "curl/7.68.0"  
-
-<REDACTED_IP> - - [18/Oct/2025:10:14:15 +0000] "GET /images/logo.png HTTP/1.1" 200 2049 "-" "Mozilla/5.0"
-```
-
-
-Use these lines to verify the ELK query or a simple grep-based test will find lines with `.war` or `/manager/text/deploy`.
-
-
----
-
-
-# tests/README.md
+## Testing (quick)
+- **ELK:** Index `tests/sample_http_logs.log` into Elasticsearch or use Kibana console to run the `elk/tomcat_upload_elk_query.txt` query.
+- **Sigma:** Convert the Sigma rule to your SIEM format (use `sigmac`) or run the rule logic manually against parsed logs.
+- **Suricata:** Use `suricata -r sample.pcap -S suricata/tomcat_upload.rules` to check for alerts (generate sample.pcap from sanitized test traffic).
 
 
 
-# Testing the detection rules (local)
-
-
-## Quick grep test (fast, no ELK)
-Run this to find suspicious lines in the provided sample log:
-
-
-```bash
-grep -Ei "\.(war|jsp|php)|/manager/text/deploy" tests/sample_http_logs.log
-```
-
-
-## Test ELK query
-1. Index `tests/sample_http_logs.log` into your Elasticsearch instance (filebeat or manual indexing).
-2. Paste `elk/tomcat_upload_elk_query.txt` into Kibana dev console (adjust field names) and run.
-
-
-## Test Sigma (manual)
-1. Read `sigma/tomcat_upload_upload_detection.yml` and map `Url`/`Filename` to your log fields.
-2. Use `sigmac` to convert Sigma to your SIEM format or evaluate the selection logic against parsed logs.
-
-
-## Test Suricata
-1. Generate a small pcap with sanitized HTTP requests (or use `tests/sample_pcap.pcap` if you create one).
-2. Start Suricata with the custom rules directory including `suricata/tomcat_upload.rules` and run:
-
-
-```bash
-suricata -r tests/sample.pcap -S suricata/tomcat_upload.rules --pcap-file
-```
-
-
-Note: creating PCAPs of HTTP POSTs with file parts is simplest with curl against a local test server. Keep all testing local and authorized.
